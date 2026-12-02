@@ -12,6 +12,7 @@ Rails.application.routes.draw do
 
   resources :games, only: %i[index show] do
     resource :interaction, only: %i[create update destroy]
+    resource :assistant, only: %i[show create], controller: "game_assistants"
   end
 
   get "ui_kit" => "ui_kit#index"
