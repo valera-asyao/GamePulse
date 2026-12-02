@@ -10,11 +10,11 @@ const modes = {
   },
   ask: {
     label: "Вопрос об игре",
-    placeholder: "Например, кто разработал эту игру?",
+    placeholder: "Например, сколько в игре играбельных героев?",
     button: "Задать вопрос",
-    waiting: "Ищу ответ…",
+    waiting: "Ищу ответ и проверяю источники…",
     heading: "Ответ об игре",
-    empty: "Здесь появится ответ на ваш вопрос об игре.",
+    empty: "Здесь появится ответ об игре со ссылками на найденные источники.",
     icon: "fa-regular fa-comment"
   }
 }
@@ -65,6 +65,11 @@ for (const panel of document.querySelectorAll("[data-game-assistant]")) {
     picks.replaceChildren(...reply.recommendations.map(recommendationCard))
     picks.hidden = reply.recommendations.length === 0
 
+    const sources = reply.sources || []
+    const sourceSection = panel.querySelector("[data-assistant-sources]")
+    sourceSection.querySelector("ol").replaceChildren(...sources.map(sourceLink))
+    sourceSection.hidden = sources.length === 0
+
     empty.hidden = true
     response.hidden = false
   }
@@ -98,7 +103,7 @@ for (const panel of document.querySelectorAll("[data-game-assistant]")) {
       renderReply(payload.mode, payload.assistant_question, reply)
       history.push(
         { role: "user", content: JSON.stringify({ mode: payload.mode, question: payload.assistant_question || "Что посмотреть?" }) },
-        { role: "assistant", content: JSON.stringify(reply) }
+        { role: "assistant", content: JSON.stringify({ answer: reply.answer, recommendations: reply.recommendations }) }
       )
       if (history.length > 6) history.splice(0, history.length - 6)
       question.value = ""
@@ -161,5 +166,18 @@ function recommendationCard(recommendation) {
   title.textContent = recommendation.title
   reason.textContent = recommendation.reason
   item.append(format, title, reason)
+  return item
+}
+
+function sourceLink(source) {
+  const item = document.createElement("li")
+  const link = document.createElement("a")
+
+  item.value = source.number
+  link.textContent = source.title
+  link.href = source.url
+  link.target = "_blank"
+  link.rel = "noopener noreferrer"
+  item.append(link)
   return item
 }
