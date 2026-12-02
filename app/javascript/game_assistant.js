@@ -29,7 +29,7 @@ for (const panel of document.querySelectorAll("[data-game-assistant]")) {
   const retryButton = panel.querySelector("[data-assistant-retry]")
   const response = panel.querySelector("[data-assistant-response]")
   const empty = panel.querySelector("[data-assistant-empty]")
-  const history = []
+  let assistantHistory
   const drafts = { watch: "", ask: "" }
   let activeMode = form.elements.mode.value
   let failedRequest
@@ -91,7 +91,7 @@ for (const panel of document.querySelectorAll("[data-game-assistant]")) {
         },
         redirect: "follow",
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(26000)
+        signal: AbortSignal.timeout(35000)
       })
       if (result.redirected) {
         window.location.assign(result.url)
@@ -101,11 +101,7 @@ for (const panel of document.querySelectorAll("[data-game-assistant]")) {
       if (!result.ok) throw new Error(reply.error, { cause: "server" })
 
       renderReply(payload.mode, payload.assistant_question, reply)
-      history.push(
-        { role: "user", content: JSON.stringify({ mode: payload.mode, question: payload.assistant_question || "Что посмотреть?" }) },
-        { role: "assistant", content: JSON.stringify({ answer: reply.answer, recommendations: reply.recommendations }) }
-      )
-      if (history.length > 6) history.splice(0, history.length - 6)
+      assistantHistory = reply.assistant_history ?? assistantHistory
       question.value = ""
       status.textContent = "Ответ готов."
     } catch (failure) {
@@ -144,7 +140,7 @@ for (const panel of document.querySelectorAll("[data-game-assistant]")) {
       question.reportValidity()
       return
     }
-    send({ mode: activeMode, assistant_question: text, assistant_history: [...history] })
+    send({ mode: activeMode, assistant_question: text, assistant_history: assistantHistory })
   })
 
   retryButton.addEventListener("click", () => {
