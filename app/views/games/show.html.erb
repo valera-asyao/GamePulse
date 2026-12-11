@@ -36,6 +36,8 @@
     </aside>
   </div>
 
+  <%= render "games/assistant", game: @game %>
+
   <% if @similar_games.any? %>
     <section>
       <div class="section-heading"><div><h2>Похожие по настроению</h2><p>Общие жанры и теги с <%= @game.title %></p></div></div>

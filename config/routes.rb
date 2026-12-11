@@ -14,6 +14,7 @@ Rails.application.routes.draw do
     resource :interaction, only: %i[create update destroy] do
       patch :like
     end
+    resource :assistant, only: %i[show create], controller: "game_assistants"
   end
 
   get "ui_kit" => "ui_kit#index"

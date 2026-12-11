@@ -1,0 +1,65 @@
+<section class="game-assistant" id="game-assistant" aria-labelledby="game-assistant-title">
+  <header class="assistant-header">
+    <span class="assistant-mark" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+    <div>
+      <h2 id="game-assistant-title">ИИ-помощник</h2>
+      <p>Подборки кино и ответы о <strong><%= game.title %></strong></p>
+    </div>
+  </header>
+
+  <% if current_user %>
+    <div class="assistant-workspace" data-game-assistant>
+      <%= form_with url: game_assistant_path(game), class: "assistant-form", data: { turbo: false } do |form| %>
+        <fieldset class="assistant-controls">
+          <legend class="assistant-visually-hidden">Режим помощника</legend>
+          <div class="assistant-modes">
+            <label>
+              <%= form.radio_button :mode, "watch", checked: true, class: "assistant-visually-hidden" %>
+              <span><i class="fa-solid fa-film" aria-hidden="true"></i> Что посмотреть?</span>
+            </label>
+            <label>
+              <%= form.radio_button :mode, "ask", class: "assistant-visually-hidden" %>
+              <span><i class="fa-regular fa-comment" aria-hidden="true"></i> Спросить об игре</span>
+            </label>
+          </div>
+          <div class="field assistant-field">
+            <%= form.label :assistant_question, "Уточнение (по желанию)" %>
+            <%= form.text_area :assistant_question, class: "input", rows: 2, maxlength: GameAssistant::QUESTION_LIMIT,
+              placeholder: "Например, только фильмы с детективным сюжетом" %>
+          </div>
+          <%= form.button type: :submit, class: "button button-primary assistant-submit" do %>
+            <span data-assistant-submit>Подобрать кино</span>
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <% end %>
+        </fieldset>
+        <div class="assistant-feedback">
+          <p data-assistant-status role="status"></p>
+          <p data-assistant-error role="alert"></p>
+          <button type="button" class="button button-secondary button-small" data-assistant-retry hidden>Попробовать снова</button>
+        </div>
+      <% end %>
+
+      <div class="assistant-output" role="region" aria-label="Ответ помощника">
+        <div class="assistant-empty" data-assistant-empty>
+          <i class="fa-solid fa-film" data-assistant-empty-icon aria-hidden="true"></i>
+          <p data-assistant-empty-text>Здесь появятся фильмы и сериалы, похожие на игру.</p>
+        </div>
+        <div data-assistant-response hidden>
+          <h3 data-assistant-heading>Рекомендации</h3>
+          <p class="assistant-asked" data-assistant-asked hidden></p>
+          <p class="assistant-answer" data-assistant-answer hidden></p>
+          <ul class="assistant-picks" data-assistant-picks hidden></ul>
+          <div class="assistant-sources" data-assistant-sources hidden>
+            <h4>Источники</h4>
+            <ol></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <div class="assistant-sign-in">
+      <p>Войдите, чтобы получить подборку или задать вопрос.</p>
+      <%= link_to "Войти", game_assistant_path(game), class: "button button-secondary" %>
+    </div>
+  <% end %>
+</section>
