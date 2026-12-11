@@ -114,9 +114,9 @@ class UserFlowsTest < ActionDispatch::IntegrationTest
     assert_no_difference("Interaction.count") do
       post game_interaction_url(@game), params: { interaction: { hours_played: 30_001 } }
     end
-    assert_redirected_to game_url(@game)
-    follow_redirect!
-    assert_match "Не удалось сохранить изменения", response.body
+    assert_response :unprocessable_content
+    assert_select "#hours-hint", text: "Введите число от 0 до 30 000."
+    assert_select "input#interaction_hours_played[value=30001]"
   end
 
 end

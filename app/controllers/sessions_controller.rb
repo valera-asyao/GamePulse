@@ -5,6 +5,8 @@ class SessionsController < ApplicationController
   def new
     if authenticated?
       redirect_to root_path, notice: "Вы уже вошли в систему."
+    elsif params[:game].is_a?(String) && Game.exists?(slug: params[:game])
+      session[:return_to_after_authenticating] = game_path(params[:game])
     end
   end
 

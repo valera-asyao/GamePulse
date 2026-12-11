@@ -1,96 +1,67 @@
-<div class="page-stack">
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Ваш следующий любимый мир</p>
-      <h1>Не ищите игру.<br>Найдите свою.</h1>
-      <p class="lead">GamePulse учитывает ваши оценки и вкусы похожих игроков, чтобы собрать личную подборку из <%= Game.count %> игр.</p>
-      <div class="actions">
-        <% if authenticated? %>
-          <a href="/recommendations" class="button button-primary">Открыть мою подборку <i class="fa-solid fa-arrow-right"></i></a>
-        <% else %>
-          <a href="/registration/new" class="button button-primary">Собрать мою подборку <i class="fa-solid fa-arrow-right"></i></a>
-          <a href="/session/new" class="button button-secondary">Попробовать демо</a>
+<div class="page-stack catalog-page">
+  <% if @catalog_filters.empty? %>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Не ищите игру.<br> Найдите свою.</h1>
+        <div class="actions">
+          <% if authenticated? %>
+            <%= link_to "Открыть мою подборку", recommendations_path, class: "button button-primary" %>
+          <% else %>
+            <%= link_to "Собрать мою подборку", new_registration_path, class: "button button-primary" %>
+            <%= link_to "Попробовать демо", new_session_path(anchor: "demo"), class: "button button-secondary" %>
+          <% end %>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <% @games.first(2).each do |game| %>
+          <img src="<%= game.image_url %>" alt="" class="hero-cover">
         <% end %>
       </div>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <% @games.first(2).each do |game| %>
-        <img src="<%= game.image_url %>" alt="" class="hero-cover">
-      <% end %>
-    </div>
-  </section>
+    </section>
+  <% end %>
 
-  <section>
-    <div class="section-heading">
+  <section aria-labelledby="catalog-title">
+    <div class="section-heading catalog-heading">
       <div>
-        <h2>Каталог видеоигр</h2>
-        <p><%= Game.count %> игр · обложки, оценки и жанры</p>
+        <% if @catalog_filters.empty? %><h2 id="catalog-title">Каталог видеоигр</h2><% else %><h1 id="catalog-title">Каталог видеоигр</h1><% end %>
+        <p>Найдено игр: <%= @games.size %><% if @query %> по запросу «<%= @query %>»<% end %></p>
       </div>
-      <a href="/ui_kit" class="text-link">UI Kit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+      <% if @catalog_filters.any? %><%= link_to "Сбросить", games_path, class: "catalog-reset text-link" %><% end %>
     </div>
 
-    <div class="catalog-toolbar">
-      <nav class="tab-list" aria-label="Сортировка каталога">
-        <a href="<%= games_path(tab: 'all', sort: 'popular') %>" class="tab <%= 'active' if @sort == 'popular' %>">Популярные</a>
-        <a href="<%= games_path(tab: 'all', sort: 'top_rated') %>" class="tab <%= 'active' if @sort == 'top_rated' %>">Высокий рейтинг</a>
-        <a href="<%= games_path(tab: 'all', sort: 'recent') %>" class="tab <%= 'active' if @sort == 'recent' %>">Новые</a>
-        <a href="<%= games_path(tab: 'all', sort: 'title') %>" class="tab <%= 'active' if @sort == 'title' %>">По названию</a>
-      </nav>
-    </div>
-
-    <div class="filter-list" aria-label="Фильтр по жанрам">
-      <a href="<%= games_path(tab: @tab, sort: @sort) %>" class="filter <%= 'active' if @selected_genre.nil? %>">Все жанры</a>
-      <% @genres.each do |genre| %>
-        <a href="<%= games_path(genre: genre.slug, tab: @tab, sort: @sort) %>" class="filter <%= 'active' if @selected_genre&.id == genre.id %>"><%= genre.name %></a>
+    <% if @tab == "all" %>
+      <%= form_with url: games_path, method: :get, skip_enforcing_utf8: true, class: "catalog-sort" do %>
+        <% @catalog_filters.except(:sort).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
+        <%= label_tag :sort, "Сортировка" %>
+        <%= select_tag :sort, options_for_select(GamesController::SORTS.invert, @sort), class: "input" %>
+        <button type="submit" class="button button-secondary">Применить</button>
       <% end %>
-    </div>
+    <% end %>
 
-    <% if @tab == 'recommended' && !authenticated? %>
+    <nav class="filter-list" aria-label="Фильтр по жанрам">
+      <%= link_to "Все жанры", games_path(@catalog_filters.except(:genre)), class: class_names("filter", active: !@selected_genre), aria: { current: ("true" unless @selected_genre) } %>
+      <% (@selected_genre ? [@selected_genre] + (@genres - [@selected_genre]) : @genres).each do |genre| %>
+        <%= link_to genre.name, games_path(@catalog_filters.merge(genre: genre.slug)), class: class_names("filter", active: @selected_genre == genre), aria: { current: ("true" if @selected_genre == genre) } %>
+      <% end %>
+    </nav>
+
+    <% if @tab == "recommended" && !authenticated? %>
       <div class="empty-state">
-        <i class="fa-solid fa-gamepad"></i>
         <h3>Персональные рекомендации для вас</h3>
         <p>Войдите или выберите демо-профиль, чтобы собрать игры под ваш вкус</p>
-        <div class="actions" style="justify-content:center"><a href="/session/new" class="button button-primary">Выбрать демо-профиль</a><a href="/registration/new" class="button button-secondary">Создать аккаунт</a></div>
+        <div class="actions"><%= link_to "Выбрать демо-профиль", new_session_path(anchor: "demo"), class: "button button-primary" %><%= link_to "Создать аккаунт", new_registration_path, class: "button button-secondary" %></div>
       </div>
     <% elsif @games.any? %>
       <div class="game-grid">
         <% @games.each do |game| %>
-          <% user_interaction = current_user&.interaction_for(game) %>
-          <% rec = current_user&.user_recommendations&.find { |r| r.game_id == game.id } if @tab == 'recommended' %>
-          <article class="game-card">
-            <a href="<%= game_path(game) %>" class="game-cover">
-              <img src="<%= game.image_url %>" alt="Обложка <%= game.title %>" loading="lazy">
-              <span class="rating-badge"><i class="fa-solid fa-star"></i><%= game.average_rating %></span>
-              <% if rec %>
-                <span class="match-badge"><%= (rec.score * 100).round %>%</span>
-              <% elsif user_interaction&.rating.present? %>
-                <span class="match-badge"><%= user_interaction.rating %>/10</span>
-              <% end %>
-            </a>
-            <div class="game-card-body">
-              <a href="<%= game_path(game) %>" class="game-title"><%= game.title %></a>
-              <% if rec && rec.reason.present? %>
-                <p class="game-description"><%= rec.reason %></p>
-              <% else %>
-                <p class="game-description"><%= game.description %></p>
-              <% end %>
-              <div class="genre-list">
-                <% game.genres.first(3).each do |genre| %><span class="genre"><%= genre.name %></span><% end %>
-              </div>
-              <div class="game-card-footer">
-                <span><%= game.release_date&.year || "—" %> · <%= game.formatted_reviews_count %> оценок</span>
-                <a href="<%= game_path(game) %>" class="card-link" aria-label="Подробнее о <%= game.title %>"><i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </div>
-          </article>
+          <%= render "games/card", game: game, recommendation: @recommendations_by_game&.dig(game.id), personal_rating: @personal_ratings&.dig(game.id), description: @recommendations_by_game&.dig(game.id)&.reason || game.description %>
         <% end %>
       </div>
     <% else %>
       <div class="empty-state">
-        <i class="fa-solid fa-magnifying-glass"></i>
         <h3>Таких игр не нашлось</h3>
-        <p>Попробуйте другой запрос или сбросьте фильтр по жанру</p>
-        <a href="<%= games_path(tab: 'all') %>" class="button button-primary">Показать все игры</a>
+        <p>Попробуйте другой запрос или сбросьте фильтры</p>
+        <%= link_to "Показать все игры", games_path, class: "button button-primary" %>
       </div>
     <% end %>
   </section>

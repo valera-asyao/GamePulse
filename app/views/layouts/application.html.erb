@@ -24,18 +24,19 @@
         </a>
 
         <nav class="main-nav" aria-label="Основная навигация">
-          <a href="/" class="nav-link <%= 'active' if request.path == '/' || request.path == '/games' %>">Каталог</a>
-          <a href="/recommendations" class="nav-link <%= 'active' if request.path.start_with?('/recommendations') %>">Для вас</a>
+          <%= link_to "Каталог", root_path, class: class_names("nav-link", active: controller_name == "games"), aria: { current: ("page" if controller_name == "games" && action_name == "index") } %>
+          <%= link_to "Для вас", recommendations_path, class: class_names("nav-link", active: controller_name == "recommendations"), aria: { current: ("page" if controller_name == "recommendations") } %>
         </nav>
 
         <form action="/games" method="get" class="header-search" role="search">
           <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <% (@catalog_filters || {}).except(:q, :tab).each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
           <input type="search" name="q" value="<%= params[:q] %>" placeholder="Найти игру" aria-label="Найти игру">
         </form>
 
         <div class="account-controls">
           <% if authenticated? %>
-            <a href="/profile" class="profile-link <%= 'active' if request.path.start_with?('/profile') %>">
+            <a href="/profile" aria-label="Профиль" class="profile-link <%= 'active' if request.path.start_with?('/profile') %>">
               <% if current_user.avatar_image_url.present? %>
                 <img src="<%= current_user.avatar_image_url %>" alt="" class="avatar avatar-small">
               <% else %>
@@ -47,8 +48,8 @@
               <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
             <% end %>
           <% else %>
-            <a href="/session/new" class="text-link">Войти</a>
-            <a href="/registration/new" class="button button-primary button-small">Регистрация</a>
+            <%= link_to "Войти", new_session_path(game: @game&.slug), class: "text-link login-link" %>
+            <%= link_to "Регистрация", new_registration_path, class: "button button-primary button-small registration-link" %>
           <% end %>
         </div>
       </div>

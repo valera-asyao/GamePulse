@@ -1,0 +1,7 @@
+<% if (rating = game.gamepulse_rating) %>
+  <span>GamePulse <strong><%= number_with_precision rating, precision: 1, separator: "," %>/10</strong>
+    <span class="rating-vote-count" title="Количество оценок"><i class="fa-solid fa-user" aria-hidden="true"></i> <span class="visually-hidden">Оценок: </span><%= game.rated_interactions.size %></span>
+  </span>
+<% else %>
+  <span>Пока нет оценок GamePulse</span>
+<% end %>

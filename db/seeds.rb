@@ -51,6 +51,7 @@ games_data.each do |gd|
   game.release_date = Date.parse(gd[:release_date]) rescue Date.new(2020, 1, 1)
   game.platforms = gd[:platforms]
   game.image_url = gd[:image_url]
+  game.steam_app_id ||= Game.steam_app_id_from_image(gd[:image_url])
   game.views_count ||= rand(100..2500)
   game.save!
 

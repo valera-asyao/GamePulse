@@ -1,0 +1,18 @@
+<div class="game-likes">
+  <% if authenticated? %>
+    <%= form_with url: like_game_interaction_path(game), method: :patch, data: { turbo: false, game_like: true } do %>
+      <%= hidden_field_tag :liked, interaction.liked? ? "0" : "1", id: nil %>
+      <button class="game-like-button" type="submit" aria-pressed="<%= interaction.liked? %>">
+        <i class="fa-regular fa-heart like-heart-outline" aria-hidden="true"></i>
+        <i class="fa-solid fa-heart like-heart-filled" aria-hidden="true"></i>
+        Нравится
+      </button>
+    <% end %>
+  <% else %>
+    <%= link_to new_session_path(game: game.slug), class: "game-like-button", aria: { label: "Войти, чтобы поставить лайк" } do %>
+      <i class="fa-regular fa-heart" aria-hidden="true"></i> Нравится
+    <% end %>
+  <% end %>
+  <span class="game-likes-tally" role="status" aria-atomic="true">Лайки <%= render "games/likes_count", game: game %></span>
+</div>
+<p class="like-error" role="alert" hidden></p>
