@@ -17,7 +17,14 @@
         </div>
       </div>
       <div class="toggle-grid">
-        <label class="toggle"><%= f.check_box :liked %> Нравится</label>
+        <label class="like-toggle">
+          <%= f.check_box :liked, class: "sr-only" %>
+          <span class="like-toggle-face">
+            <i class="fa-regular fa-heart like-heart-outline" aria-hidden="true"></i>
+            <i class="fa-solid fa-heart like-heart-filled" aria-hidden="true"></i>
+            Нравится
+          </span>
+        </label>
         <label class="toggle"><%= f.check_box :favorite %> В избранное</label>
       </div>
       <div class="form-grid">

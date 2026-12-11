@@ -56,7 +56,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   test "only signed in visitors subscribe to live likes" do
     target = ActionView::RecordIdentifier.dom_id(@game, :likes_count)
     get game_url(@game)
-    assert_select "strong##{target}", text: "0"
+    assert_select ".detail-heading .game-likes-tally[role=status] strong##{target}", text: "0"
     assert_select "turbo-cable-stream-source", count: 0
     assert_select "turbo-frame", count: 0
 
@@ -64,6 +64,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get game_url(@game)
     assert_select "turbo-cable-stream-source[channel='Turbo::StreamsChannel']", count: 1
     assert_select "turbo-frame#game_interaction_#{@game.id} form", count: 1
+    assert_select "label.like-toggle input[type=checkbox][name='interaction[liked]']", count: 1
   end
 
   test "should get recommended tab when unauthenticated" do
