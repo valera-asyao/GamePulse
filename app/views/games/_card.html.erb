@@ -1,0 +1,17 @@
+<article class="game-card">
+  <%= link_to game_path(game), class: "game-cover", tabindex: -1, aria: { hidden: true } do %>
+    <img src="<%= game.image_url %>" alt="" loading="lazy">
+  <% end %>
+  <div class="game-card-body">
+    <h3><%= link_to game.title, game_path(game), class: "game-title" %></h3>
+    <%= render "games/store_facts", game: game, detail: false %>
+    <div class="gamepulse-rating"><%= render "games/gamepulse_rating", game: game %></div>
+    <% if (recommendation = local_assigns[:recommendation]) %><span class="card-match"><%= (recommendation.score * 100).round %>% совпадение</span><% end %>
+    <% if (personal_rating = local_assigns[:personal_rating]) %><span class="card-match">Ваша оценка <%= personal_rating %>/10</span><% end %>
+    <% if local_assigns[:description].present? %><p class="game-description"><%= description %></p><% end %>
+    <div class="game-card-footer">
+      <div class="genre-list"><% game.genres.first(3).each do |genre| %><span class="genre"><%= genre.name %></span><% end %></div>
+      <span><%= game.release_date&.year %></span>
+    </div>
+  </div>
+</article>

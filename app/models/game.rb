@@ -4,6 +4,7 @@ class Game < ApplicationRecord
   has_many :game_tags, dependent: :destroy
   has_many :tags, through: :game_tags
   has_many :interactions, dependent: :destroy
+  has_many :rated_interactions, -> { where.not(rating: nil).select(:id, :game_id, :rating) }, class_name: "Interaction"
   has_many :users, through: :interactions
   has_many :user_recommendations, dependent: :destroy
 
@@ -15,6 +16,20 @@ class Game < ApplicationRecord
   scope :popular, -> { order(popularity_score: :desc, ratings_count: :desc) }
   scope :top_rated, -> { where("ratings_count > 0").order(average_rating: :desc, ratings_count: :desc) }
   scope :recent, -> { order(release_date: :desc) }
+
+  def self.by_gamepulse_rating
+    totals = Interaction.where.not(rating: nil).group(:game_id)
+      .select("game_id, AVG(rating) AS score, COUNT(*) AS votes")
+    joins("LEFT JOIN (#{totals.to_sql}) AS gamepulse_ratings ON gamepulse_ratings.game_id = games.id")
+      .order(Arel.sql("gamepulse_ratings.score DESC NULLS LAST, gamepulse_ratings.votes DESC NULLS LAST"))
+  end
+
+  def gamepulse_rating
+    ratings = rated_interactions.to_a
+    return if ratings.empty?
+
+    (ratings.sum(&:rating).to_f / ratings.size).round(1)
+  end
 
   def self.steam_app_id_from_image(image_url)
     image_url.to_s[%r{\Ahttps://shared\.steamstatic\.com/store_item_assets/steam/apps/(\d+)/}, 1]&.to_i

@@ -1,18 +1,18 @@
 <div class="auth-wrap">
   <section class="auth-panel">
-    <div class="auth-head"><p class="eyebrow">Личная подборка</p><h1>Создать аккаунт</h1><p>Оценивайте игры и получайте рекомендации под свой вкус</p></div>
+    <div class="auth-head"><h1>Создать аккаунт</h1><p>Оценивайте игры и получайте рекомендации под свой вкус</p></div>
     <% if @user.errors.any? %>
       <div class="flash flash-alert" style="margin-bottom:20px"><i class="fa-solid fa-circle-exclamation"></i><ul class="list-disc"><% @user.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul></div>
     <% end %>
     <%= form_with model: @user, url: registration_path, method: :post, class: "form-stack" do |f| %>
-      <div class="field"><label>Email</label><%= f.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "gamer@example.com", class: "input" %></div>
-      <div class="field"><label>Никнейм</label><%= f.text_field :username, required: true, placeholder: "night_ranger", class: "input" %></div>
-      <div class="field"><label>Отображаемое имя</label><%= f.text_field :name, placeholder: "Алексей", class: "input" %></div>
+      <div class="field"><%= f.label :email_address, "Эл. почта" %><%= f.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "gamer@example.com", class: "input" %></div>
+      <div class="field"><%= f.label :username, "Никнейм" %><%= f.text_field :username, required: true, placeholder: "night_ranger", class: "input" %></div>
+      <div class="field"><%= f.label :name, "Отображаемое имя" %><%= f.text_field :name, placeholder: "Алексей", class: "input" %></div>
       <div class="form-grid">
-        <div class="field"><label>Пароль</label><%= f.password_field :password, required: true, autocomplete: "new-password", class: "input" %></div>
-        <div class="field"><label>Повторите пароль</label><%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %></div>
+        <div class="field"><%= f.label :password, "Пароль" %><%= f.password_field :password, required: true, autocomplete: "new-password", class: "input" %></div>
+        <div class="field"><%= f.label :password_confirmation, "Повторите пароль" %><%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %></div>
       </div>
-      <div class="field"><label>Пара слов о вкусах</label><%= f.text_area :bio, rows: 3, placeholder: "Люблю RPG и пошаговые стратегии", class: "input" %></div>
+      <div class="field"><%= f.label :bio, "Пара слов о вкусах" %><%= f.text_area :bio, rows: 3, placeholder: "Люблю RPG и пошаговые стратегии", class: "input" %></div>
       <%= f.submit "Создать профиль", class: "button button-primary" %>
     <% end %>
     <p class="auth-foot">Уже есть профиль? <a href="/session/new">Войти</a></p>

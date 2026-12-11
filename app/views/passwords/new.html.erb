@@ -1,7 +1,7 @@
 <div class="auth-wrap"><section class="auth-panel">
-  <div class="auth-head"><p class="eyebrow">Восстановление доступа</p><h1>Забыли пароль?</h1><p>Отправим инструкцию на вашу почту</p></div>
+  <div class="auth-head"><h1>Забыли пароль?</h1><p>Отправим инструкцию на вашу почту</p></div>
   <%= form_with url: passwords_path, class: "form-stack" do |form| %>
-    <div class="field"><label>Email</label><%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "gamer@example.com", value: params[:email_address], class: "input" %></div>
+    <div class="field"><%= form.label :email_address, "Эл. почта" %><%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "gamer@example.com", value: params[:email_address], class: "input" %></div>
     <%= form.submit "Отправить инструкцию", class: "button button-primary" %>
   <% end %>
 </section></div>

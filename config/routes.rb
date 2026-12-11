@@ -11,7 +11,9 @@ Rails.application.routes.draw do
   end
 
   resources :games, only: %i[index show] do
-    resource :interaction, only: %i[create update destroy]
+    resource :interaction, only: %i[create update destroy] do
+      patch :like
+    end
   end
 
   get "ui_kit" => "ui_kit#index"

@@ -1,44 +1,44 @@
 <% if authenticated? %>
   <%= turbo_frame_tag "game_interaction_#{game.id}" do %>
     <h2>Ваш игровой опыт</h2>
-    <% if interaction.errors.any? %>
-      <p class="flash flash-alert" role="alert">Не удалось сохранить изменения.</p>
+    <% if local_assigns[:saved] %>
+      <p class="form-success" role="status">Изменения сохранены.</p>
+    <% elsif interaction.errors.any? %>
+      <p class="form-error" role="alert">Не удалось сохранить изменения. Проверьте поля формы.</p>
     <% end %>
-    <%= form_with model: interaction, url: game_interaction_path(game), method: (interaction.persisted? ? :patch : :post), class: "form-stack" do |f| %>
-      <div class="field">
-        <label>Ваша оценка · <span id="rating_val_<%= game.id %>"><%= interaction.rating || "—" %></span>/10</label>
+    <%= form_with model: interaction, url: game_interaction_path(game), method: (interaction.persisted? ? :patch : :post), class: "form-stack", data: { turbo: true } do |f| %>
+      <fieldset class="rating-field">
+        <legend class="field-label">Ваша оценка по шкале от 1 до 10</legend>
         <div class="rating-scale">
           <% (1..10).each do |num| %>
             <label>
-              <%= f.radio_button :rating, num, class: "peer sr-only", onchange: "document.getElementById('rating_val_#{game.id}').innerText = '#{num}'" %>
+              <%= f.radio_button :rating, num, class: "visually-hidden" %>
               <span class="rating-option"><%= num %></span>
             </label>
           <% end %>
         </div>
-      </div>
-      <div class="toggle-grid">
-        <label class="like-toggle">
-          <%= f.check_box :liked, class: "sr-only" %>
-          <span class="like-toggle-face">
-            <i class="fa-regular fa-heart like-heart-outline" aria-hidden="true"></i>
-            <i class="fa-solid fa-heart like-heart-filled" aria-hidden="true"></i>
-            Нравится
-          </span>
-        </label>
-        <label class="toggle"><%= f.check_box :favorite %> В избранное</label>
-      </div>
+        <% if interaction.errors[:rating].any? %><p class="form-error">Выберите целое число от 1 до 10.</p><% end %>
+      </fieldset>
       <div class="form-grid">
         <div class="field">
-          <label>Статус</label>
+          <%= f.label :status, "Статус" %>
           <%= f.select :status, [["Не указано", "none"],["Хочу сыграть", "want_to_play"],["Сейчас играю", "playing"],["Пройдено", "completed"],["Заброшено", "dropped"]], {}, class: "input" %>
         </div>
-        <div class="field"><label>Часов сыграно</label><%= f.number_field :hours_played, min: 0, placeholder: "0", class: "input" %></div>
+        <div class="field">
+          <%= f.label :hours_played, "Часов сыграно" %>
+          <%= f.number_field :hours_played, min: 0, max: 30_000, placeholder: "0", class: "input",
+              aria: { describedby: "hours-hint", invalid: ("true" if interaction.errors[:hours_played].any?) } %>
+          <p id="hours-hint" class="<%= interaction.errors[:hours_played].any? ? 'form-error' : 'field-hint' %>">
+            <%= interaction.errors[:hours_played].any? ? "Введите число от 0 до 30 000." : "От 0 до 30 000" %>
+          </p>
+        </div>
       </div>
-      <%= f.submit interaction.persisted? ? "Сохранить изменения" : "Сохранить оценку", class: "button button-primary" %>
+      <label class="toggle"><%= f.check_box :favorite %> В избранное</label>
+      <%= f.submit "Сохранить изменения", class: "button button-primary", data: { turbo_submits_with: "Сохраняем…" } %>
     <% end %>
   <% end %>
 <% else %>
-  <h2>Была ли игра вашей?</h2>
-  <p class="lead">Войдите, чтобы оценить игру и улучшить свою подборку</p>
-  <div class="actions"><a href="/session/new" class="button button-primary">Войти</a><a href="/registration/new" class="button button-secondary">Регистрация</a></div>
+  <h2>Ваш игровой опыт</h2>
+  <p class="lead">Войдите, чтобы поставить оценку или добавить игру в избранное</p>
+  <div class="actions"><%= link_to "Войти", new_session_path(game: game.slug), class: "button button-primary" %></div>
 <% end %>

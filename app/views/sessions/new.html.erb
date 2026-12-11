@@ -1,12 +1,13 @@
 <div class="auth-wrap">
   <section class="auth-panel">
-    <div class="auth-head"><p class="eyebrow">С возвращением</p><h1>Вход в GamePulse</h1><p>Ваша игровая история и подборки на месте</p></div>
+    <div class="auth-head"><h1>Вход в GamePulse</h1><p>Ваша игровая история и подборки на месте</p></div>
     <%= form_with url: session_path, method: :post, class: "form-stack", id: "login_form" do |f| %>
-      <div class="field"><label>Email</label><%= f.email_field :email_address, id: "login_email", required: true, autofocus: true, autocomplete: "username", placeholder: "alex@example.com", class: "input" %></div>
-      <div class="field"><label>Пароль</label><%= f.password_field :password, id: "login_password", required: true, autocomplete: "current-password", placeholder: "Ваш пароль", class: "input" %></div>
+      <div class="field"><%= f.label :email_address, "Эл. почта", for: "login_email" %><%= f.email_field :email_address, id: "login_email", required: true, autofocus: true, autocomplete: "username", placeholder: "alex@example.com", class: "input" %></div>
+      <div class="field"><%= f.label :password, "Пароль", for: "login_password" %><%= f.password_field :password, id: "login_password", required: true, autocomplete: "current-password", placeholder: "Ваш пароль", class: "input" %></div>
+      <%= link_to "Забыли пароль?", new_password_path, class: "password-link" %>
       <%= f.submit "Войти", class: "button button-primary" %>
     <% end %>
-    <div class="auth-foot" style="text-align:left">
+    <div id="demo" class="auth-foot demo-section">
       <p style="margin-bottom:12px">Быстрый вход с демо-профилем</p>
       <div class="demo-list">
         <button type="button" onclick="fillLogin('alex@example.com', 'password123')" class="demo-button"><strong>Александр</strong><span>RPG и открытые миры</span></button>

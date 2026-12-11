@@ -1,35 +1,35 @@
 <section id="recommendations_container">
+  <% if local_assigns[:refreshed] %><p class="form-success" role="status">Подборка обновлена.</p><% end %>
   <% if recommendations.any? %>
-    <div class="section-heading">
-      <div><h2>Ваша очередь на игру</h2><p><%= recommendations.count %> рекомендаций, от наиболее подходящей</p></div>
-    </div>
     <div class="recommendation-list">
-      <% recommendations.each_with_index do |rec, index| %>
+      <% recommendations.each do |rec| %>
         <% game = rec.game %>
         <article class="recommendation-card">
-          <span class="rank"><%= format('%02d', index + 1) %></span>
-          <a href="<%= game_path(game) %>"><img src="<%= game.image_url %>" alt="Обложка <%= game.title %>" class="recommendation-cover" loading="lazy"></a>
+          <img src="<%= game.image_url %>" alt="" class="recommendation-cover" loading="lazy">
           <div class="recommendation-info">
-            <a href="<%= game_path(game) %>"><h3><%= game.title %></h3></a>
-            <div class="recommendation-meta"><%= game.release_date&.year %> · <%= game.genres.map(&:name).join(', ') %> · <i class="fa-solid fa-star" aria-hidden="true"></i> GamePulse <%= game.average_rating %></div>
-            <%= render "games/store_facts", game: game, detail: false %>
+            <h2><%= link_to game.title, game_path(game), class: "game-title" %></h2>
+            <p class="recommendation-score"><strong><%= (rec.score * 100).round %>%</strong> совпадение</p>
             <p class="recommendation-reason"><%= rec.reason %></p>
-            <div class="signal-bars" title="Жанры: <%= (rec.genre_score * 100).round %>%, похожие игроки: <%= (rec.collaborative_score * 100).round %>%, популярность: <%= (rec.popularity_score * 100).round %>%">
-              <span class="signal-bar" style="width: <%= [rec.genre_score * 40, 40].min %>%"></span>
-              <span class="signal-bar" style="width: <%= [rec.collaborative_score * 30, 30].min %>%"></span>
-              <span class="signal-bar" style="width: <%= [rec.popularity_score * 20, 20].min %>%"></span>
-            </div>
+            <%= render "games/store_facts", game: game, detail: false %>
+            <div class="gamepulse-rating"><%= render "games/gamepulse_rating", game: game %></div>
+            <details class="recommendation-explanation">
+              <summary>Как рассчитано совпадение</summary>
+              <dl>
+                <dt>Жанры <span>(вес 40%)</span></dt><dd><%= (rec.genre_score * 100).round %>%</dd>
+                <dt>Похожие игроки <span>(вес 30%)</span></dt><dd><%= (rec.collaborative_score * 100).round %>%</dd>
+                <dt>Популярность и рейтинг <span>(вес 20%)</span></dt><dd><%= (rec.popularity_score * 100).round %>%</dd>
+                <dt>Новизна <span>(вес 10%)</span></dt><dd><%= (rec.recency_score * 100).round %>%</dd>
+              </dl>
+            </details>
           </div>
-          <div class="recommendation-score"><strong><%= (rec.score * 100).round %>%</strong><span>совпадение</span></div>
         </article>
       <% end %>
     </div>
   <% else %>
     <div class="empty-state">
-      <i class="fa-solid fa-gamepad"></i>
       <h2>Подборка ждёт первых оценок</h2>
       <p>Оцените две или три игры в каталоге, чтобы мы поняли ваши вкусы</p>
-      <a href="/" class="button button-primary">Выбрать игры</a>
+      <%= link_to "Выбрать игры", games_path, class: "button button-primary" %>
     </div>
   <% end %>
 </section>

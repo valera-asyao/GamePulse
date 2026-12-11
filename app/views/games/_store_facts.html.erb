@@ -1,5 +1,5 @@
 <% offer = game.store_offer_for %>
-<% score = game.steam_review_score %>
+<% percentage = game.steam_review_percentage %>
 <% price_label = case offer&.fetch("status")
    when "free" then "Бесплатно"
    when "paid" then offer.fetch("label")
@@ -21,14 +21,12 @@
     <% end %>
   </div>
   <div class="store-fact">
-    <dt><i class="fa-brands fa-steam-symbol" aria-hidden="true"></i> Рейтинг Steam</dt>
-    <% if score %>
-      <dd class="store-fact-value"><%= score %><span class="store-score-scale">/10</span></dd>
-      <% if detail %>
-        <dd class="store-fact-note"><%= game.steam_review_percentage %>% положительных отзывов за всё время</dd>
-      <% end %>
+    <dt>Отзывы Steam</dt>
+    <% if percentage %>
+      <dd class="store-fact-value"><%= percentage %>%</dd>
+      <dd class="store-fact-note"><%= detail ? "положительных за всё время" : "положительных" %></dd>
     <% else %>
-      <dd class="store-fact-value store-fact-muted"><%= game.steam_reviews_checked_at? ? "Пока нет отзывов" : "Рейтинг недоступен" %></dd>
+      <dd class="store-fact-value store-fact-muted"><%= game.steam_reviews_checked_at? ? "Пока нет отзывов" : "Отзывы недоступны" %></dd>
     <% end %>
   </div>
 </dl>

@@ -1,35 +1,36 @@
-<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Каталог</a><span>/</span><span><%= @game.title %></span></nav>
-<div class="page-stack">
-  <div class="game-detail">
-    <article>
-      <div class="detail-cover">
-        <img src="<%= @game.image_url %>" alt="Обложка <%= @game.title %>">
-        <span class="rating-badge"><i class="fa-solid fa-star" aria-hidden="true"></i>GamePulse <%= @game.average_rating %>/10</span>
-      </div>
-      <p class="eyebrow"><%= @game.genres.map(&:name).join(' · ') %></p>
-      <div class="detail-heading">
-        <h1 class="detail-title"><%= @game.title %></h1>
-        <div class="game-likes">
-          <span class="game-likes-icon" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
-          <div class="game-likes-tally" role="status" aria-atomic="true">
-            <span>Лайки</span>
-            <%= render "games/likes_count", game: @game %>
-          </div>
+<nav class="breadcrumbs" aria-label="Хлебные крошки"><%= link_to "Каталог", root_path %><span aria-hidden="true">/</span><span aria-current="page"><%= @game.title %></span></nav>
+<div class="page-stack game-page">
+  <section aria-labelledby="game-title" class="detail-intro">
+    <div class="detail-heading">
+      <h1 class="detail-title" id="game-title"><%= @game.title %></h1>
+      <div class="genre-list"><% @game.genres.each do |genre| %><span class="genre"><%= genre.name %></span><% end %></div>
+    </div>
+    <%= turbo_stream_from @game, :likes if @interaction %>
+    <div class="detail-summary">
+      <div class="detail-cover"><img src="<%= @game.image_url %>" alt="Обложка <%= @game.title %>"></div>
+      <div class="detail-facts">
+        <%= render "games/store_facts", game: @game, detail: true %>
+        <div class="detail-community">
+          <div class="gamepulse-rating" id="<%= dom_id(@game, :gamepulse_rating) %>"><%= render "games/gamepulse_rating", game: @game %></div>
+          <div class="detail-like"><%= render "games/like", game: @game, interaction: @interaction %></div>
         </div>
       </div>
-      <%= turbo_stream_from @game, :likes if @interaction %>
-      <%= render "games/store_facts", game: @game, detail: true %>
-      <div class="detail-meta">
-        <div><span>Дата выхода</span><strong><%= @game.release_date&.strftime("%d.%m.%Y") || "—" %></strong></div>
-        <div><span>Разработчик</span><strong><%= @game.developer || "—" %></strong></div>
-        <div><span>Издатель</span><strong><%= @game.publisher || "—" %></strong></div>
-        <div><span>Платформы</span><strong><%= @game.platforms || "PC" %></strong></div>
-      </div>
+    </div>
+  </section>
+
+  <div class="game-detail">
+    <section aria-label="Об игре">
+      <dl class="detail-meta">
+        <div><dt>Дата выхода</dt><dd><%= @game.release_date&.strftime("%d.%m.%Y") || "—" %></dd></div>
+        <div><dt>Разработчик</dt><dd><%= @game.developer.presence || "—" %></dd></div>
+        <div><dt>Издатель</dt><dd><%= @game.publisher.presence || "—" %></dd></div>
+        <div><dt>Платформы</dt><dd><%= @game.platforms.presence || "—" %></dd></div>
+      </dl>
       <p class="detail-description"><%= @game.description %></p>
       <% if @game.tags.any? %>
         <div class="tag-list"><% @game.tags.each do |tag| %><span class="tag">#<%= tag.name %></span><% end %></div>
       <% end %>
-    </article>
+    </section>
     <aside class="interaction-panel">
       <%= render "interactions/form", game: @game, interaction: @interaction %>
     </aside>
@@ -38,18 +39,7 @@
   <% if @similar_games.any? %>
     <section>
       <div class="section-heading"><div><h2>Похожие по настроению</h2><p>Общие жанры и теги с <%= @game.title %></p></div></div>
-      <div class="game-grid">
-        <% @similar_games.each do |similar| %>
-          <article class="game-card">
-            <a href="<%= game_path(similar) %>" class="game-cover"><img src="<%= similar.image_url %>" alt="Обложка <%= similar.title %>" loading="lazy"><span class="rating-badge"><i class="fa-solid fa-star" aria-hidden="true"></i>GamePulse <%= similar.average_rating %></span></a>
-            <div class="game-card-body">
-              <a href="<%= game_path(similar) %>" class="game-title"><%= similar.title %></a>
-              <%= render "games/store_facts", game: similar, detail: false %>
-              <div class="game-card-footer"><div class="genre-list"><% similar.genres.first(2).each do |genre| %><span class="genre"><%= genre.name %></span><% end %></div><span><%= similar.release_date&.year %></span></div>
-            </div>
-          </article>
-        <% end %>
-      </div>
+      <div class="game-grid"><%= render partial: "games/card", collection: @similar_games, as: :game %></div>
     </section>
   <% end %>
 </div>
