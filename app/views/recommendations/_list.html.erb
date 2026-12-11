@@ -11,7 +11,8 @@
           <a href="<%= game_path(game) %>"><img src="<%= game.image_url %>" alt="Обложка <%= game.title %>" class="recommendation-cover" loading="lazy"></a>
           <div class="recommendation-info">
             <a href="<%= game_path(game) %>"><h3><%= game.title %></h3></a>
-            <div class="recommendation-meta"><%= game.release_date&.year %> · <%= game.genres.map(&:name).join(', ') %> · <i class="fa-solid fa-star"></i> <%= game.average_rating %></div>
+            <div class="recommendation-meta"><%= game.release_date&.year %> · <%= game.genres.map(&:name).join(', ') %> · <i class="fa-solid fa-star" aria-hidden="true"></i> GamePulse <%= game.average_rating %></div>
+            <%= render "games/store_facts", game: game, detail: false %>
             <p class="recommendation-reason"><%= rec.reason %></p>
             <div class="signal-bars" title="Жанры: <%= (rec.genre_score * 100).round %>%, похожие игроки: <%= (rec.collaborative_score * 100).round %>%, популярность: <%= (rec.popularity_score * 100).round %>%">
               <span class="signal-bar" style="width: <%= [rec.genre_score * 40, 40].min %>%"></span>

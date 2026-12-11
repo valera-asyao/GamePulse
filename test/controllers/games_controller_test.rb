@@ -15,6 +15,24 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: /The Witcher 3/
   end
 
+  test "displays Steam score and store price in the catalog and on the game page" do
+    @game.update!(steam_app_id: 292030, steam_review_percentage: 86, steam_reviews_checked_at: Time.current,
+      store_offer: { status: "paid", label: "$9.99", shop: "Steam", url: "https://store.steampowered.com/app/292030/",
+                     region: SteamCatalog.region, checked_at: Time.current.iso8601 })
+
+    get root_url
+    assert_select ".game-card .store-facts" do
+      assert_select "dt", text: "Цена · Steam"
+      assert_select "dd", text: "$9.99"
+      assert_select "dd", text: /8\.6\s*\/10/
+    end
+
+    get game_url(@game)
+    assert_select ".store-facts--detail dd", text: "86% положительных отзывов за всё время"
+    assert_select ".store-link[href='https://store.steampowered.com/app/292030/']"
+    assert_select ".rating-badge", text: /GamePulse 9\.5/
+  end
+
   test "should filter games by genre" do
     get games_url(genre: "rpg")
     assert_response :success

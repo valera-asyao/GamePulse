@@ -1,0 +1,34 @@
+<% offer = game.store_offer_for %>
+<% score = game.steam_review_score %>
+<% price_label = case offer&.fetch("status")
+   when "free" then "Бесплатно"
+   when "paid" then offer.fetch("label")
+   else "Цена недоступна"
+   end %>
+<dl class="store-facts<%= " store-facts--detail" if detail %>">
+  <div class="store-fact">
+    <dt><%= offer&.fetch("shop", nil) ? "Цена · #{offer.fetch("shop")}" : "Цена" %></dt>
+    <dd class="store-fact-value<%= " store-fact-muted" unless offer&.fetch("url", nil) %>"><%= price_label %></dd>
+    <% if detail && offer&.fetch("url", nil) %>
+      <dd class="store-fact-note">
+        <% checked_at = Time.iso8601(offer.fetch("checked_at")) %>
+        <span>Регион <%= offer.fetch("region") %></span>
+        <span>Проверено <%= time_tag checked_at, checked_at.strftime("%d.%m.%Y") %></span>
+      </dd>
+      <dd><%= link_to offer.fetch("url"), class: "store-link" do %>
+        Открыть в магазине <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+      <% end %></dd>
+    <% end %>
+  </div>
+  <div class="store-fact">
+    <dt><i class="fa-brands fa-steam-symbol" aria-hidden="true"></i> Рейтинг Steam</dt>
+    <% if score %>
+      <dd class="store-fact-value"><%= score %><span class="store-score-scale">/10</span></dd>
+      <% if detail %>
+        <dd class="store-fact-note"><%= game.steam_review_percentage %>% положительных отзывов за всё время</dd>
+      <% end %>
+    <% else %>
+      <dd class="store-fact-value store-fact-muted"><%= game.steam_reviews_checked_at? ? "Пока нет отзывов" : "Рейтинг недоступен" %></dd>
+    <% end %>
+  </div>
+</dl>

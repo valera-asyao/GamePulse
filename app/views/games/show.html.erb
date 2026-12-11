@@ -4,10 +4,11 @@
     <article>
       <div class="detail-cover">
         <img src="<%= @game.image_url %>" alt="Обложка <%= @game.title %>">
-        <span class="rating-badge"><i class="fa-solid fa-star"></i><%= @game.average_rating %> / 10</span>
+        <span class="rating-badge"><i class="fa-solid fa-star" aria-hidden="true"></i>GamePulse <%= @game.average_rating %>/10</span>
       </div>
       <p class="eyebrow"><%= @game.genres.map(&:name).join(' · ') %></p>
       <h1 class="detail-title"><%= @game.title %></h1>
+      <%= render "games/store_facts", game: @game, detail: true %>
       <div class="detail-meta">
         <div><span>Дата выхода</span><strong><%= @game.release_date&.strftime("%d.%m.%Y") || "—" %></strong></div>
         <div><span>Разработчик</span><strong><%= @game.developer || "—" %></strong></div>
@@ -32,9 +33,10 @@
       <div class="game-grid">
         <% @similar_games.each do |similar| %>
           <article class="game-card">
-            <a href="<%= game_path(similar) %>" class="game-cover"><img src="<%= similar.image_url %>" alt="Обложка <%= similar.title %>" loading="lazy"><span class="rating-badge"><i class="fa-solid fa-star"></i><%= similar.average_rating %></span></a>
+            <a href="<%= game_path(similar) %>" class="game-cover"><img src="<%= similar.image_url %>" alt="Обложка <%= similar.title %>" loading="lazy"><span class="rating-badge"><i class="fa-solid fa-star" aria-hidden="true"></i>GamePulse <%= similar.average_rating %></span></a>
             <div class="game-card-body">
               <a href="<%= game_path(similar) %>" class="game-title"><%= similar.title %></a>
+              <%= render "games/store_facts", game: similar, detail: false %>
               <div class="game-card-footer"><div class="genre-list"><% similar.genres.first(2).each do |genre| %><span class="genre"><%= genre.name %></span><% end %></div><span><%= similar.release_date&.year %></span></div>
             </div>
           </article>

@@ -16,6 +16,21 @@ class Game < ApplicationRecord
   scope :top_rated, -> { where("ratings_count > 0").order(average_rating: :desc, ratings_count: :desc) }
   scope :recent, -> { order(release_date: :desc) }
 
+  def self.steam_app_id_from_image(image_url)
+    image_url.to_s[%r{\Ahttps://shared\.steamstatic\.com/store_item_assets/steam/apps/(\d+)/}, 1]&.to_i
+  end
+
+  def store_offer_for(region = SteamCatalog.region)
+    store_offer if store_offer&.fetch("region", nil) == region
+  end
+
+  def steam_review_score
+    return if steam_review_percentage.nil?
+
+    whole, tenth = steam_review_percentage.divmod(10)
+    tenth.zero? ? whole.to_s : "#{whole}.#{tenth}"
+  end
+
   def to_param
     slug
   end

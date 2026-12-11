@@ -1,4 +1,6 @@
 class RecommendationsController < ApplicationController
+  after_action -> { SteamCatalogSyncJob.schedule }, only: :index
+
   def index
     @user = current_user
     @recommendations = @user.user_recommendations

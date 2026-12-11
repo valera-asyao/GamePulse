@@ -1,5 +1,6 @@
 class GamesController < ApplicationController
   allow_unauthenticated_access only: %i[index show]
+  after_action -> { SteamCatalogSyncJob.schedule }, only: %i[index show]
 
   def index
     @genres = Genre.order(:name)

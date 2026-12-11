@@ -24,7 +24,7 @@
     <div class="section-heading">
       <div>
         <h2>Каталог видеоигр</h2>
-        <p><%= Game.count %> игр · обложки, оценки и жанры</p>
+        <p><%= Game.count %> игр · цены, оценки и жанры</p>
       </div>
       <a href="/ui_kit" class="text-link">UI Kit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
     </div>
@@ -60,7 +60,7 @@
           <article class="game-card">
             <a href="<%= game_path(game) %>" class="game-cover">
               <img src="<%= game.image_url %>" alt="Обложка <%= game.title %>" loading="lazy">
-              <span class="rating-badge"><i class="fa-solid fa-star"></i><%= game.average_rating %></span>
+              <span class="rating-badge"><i class="fa-solid fa-star" aria-hidden="true"></i>GamePulse <%= game.average_rating %></span>
               <% if rec %>
                 <span class="match-badge"><%= (rec.score * 100).round %>%</span>
               <% elsif user_interaction&.rating.present? %>
@@ -69,7 +69,8 @@
             </a>
             <div class="game-card-body">
               <a href="<%= game_path(game) %>" class="game-title"><%= game.title %></a>
-              <% if rec && rec.reason.present? %>
+              <%= render "games/store_facts", game: game, detail: false %>
+            <% if rec && rec.reason.present? %>
                 <p class="game-description"><%= rec.reason %></p>
               <% else %>
                 <p class="game-description"><%= game.description %></p>
